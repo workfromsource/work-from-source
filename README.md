@@ -60,7 +60,7 @@ Your AI also keeps a record of every change it makes in your projects, so you ca
   <img src=".github/readme/cole-keep.svg" alt="C.O.L.E holding a locked folder beside a hard drive" width="100%">
 </picture>
 
-Your work stays on your computer, in your own folders. It's saved after every reply, and its online copy goes to your own private space on GitHub. A file that looks like it holds a password or a key is left out of what's saved, and your AI tells you.
+Your work stays on your computer, in your own folders. It's saved after every reply, and its online copy goes to your own private space on GitHub. Common kinds of key and password files are left out of what's saved, and your AI tells you. An ordinary file with a password typed in it can still be saved.
 
 Your AI also comes with guards. They stop it from:
 
