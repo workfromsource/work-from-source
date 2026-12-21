@@ -11,7 +11,7 @@ Work from Source gives it **your rules**, your preferences, and one true copy of
 
 ## What you need
 
-- A Mac
+- A computer
 - A paid subscription to an AI-agent provider
 - A free GitHub account (setup helps you make one)
 - About 20 minutes
