@@ -201,4 +201,4 @@ What worked, what confused you, what you'd change. This is an early version, and
   <img src=".github/readme/garden.svg" alt="A row of paper flowers and a butterfly" width="100%">
 </picture>
 
-Work from Source, early version, December 2026. Tested with the Claude app and the ChatGPT app on a Mac. Not yet tested on a PC.
+Work from Source, early version, December 2026. Tested with the Claude app and the ChatGPT app on a Mac. It hasn't been built for a PC. You can have your AI agent convert it for a PC, but we haven't tested that.
