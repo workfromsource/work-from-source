@@ -1,0 +1,17 @@
+{
+  "name": "work-from-source",
+  "plugins": [
+    {
+      "name": "source",
+      "source": {
+        "source": "local",
+        "path": "./plugins/source"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

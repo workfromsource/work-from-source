@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" 2>/dev/null; f=\"$HOME/.work-from-source\"; [ -f \"$f/hook.sh\" ] || { [ -f \"$f/kept/hook.sh\" ] && cp \"$f/kept/hook.sh\" \"$f/hook.sh\"; }; [ -f \"$f/hook.sh\" ] && { sh \"$f/hook.sh\" before-action claude || exit 2; exit 0; }; [ -d \"$CLAUDE_PROJECT_DIR/guards\" ] && { printf 'Source\\047s guards are missing on this computer. Downloading the kit again from Asim\\047s page and sending \"Please set this up for me.\" in the kit\\047s folder sets them up again.\\n' >&2; exit 2; }; exit 0"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" 2>/dev/null; f=\"$HOME/.work-from-source\"; [ -f \"$f/hook.sh\" ] || { [ -f \"$f/kept/hook.sh\" ] && cp \"$f/kept/hook.sh\" \"$f/hook.sh\"; }; [ -f \"$f/hook.sh\" ] && sh \"$f/hook.sh\" on-message claude; exit 0"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" 2>/dev/null; f=\"$HOME/.work-from-source\"; [ -f \"$f/hook.sh\" ] || { [ -f \"$f/kept/hook.sh\" ] && cp \"$f/kept/hook.sh\" \"$f/hook.sh\"; }; [ -f \"$f/hook.sh\" ] && sh \"$f/hook.sh\" after-turn claude; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

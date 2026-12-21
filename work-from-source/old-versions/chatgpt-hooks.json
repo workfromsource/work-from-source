@@ -1,0 +1,39 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/Source/.source-hook.sh\"; [ -f \"$f\" ] || exit 0; sh \"$f\" before-action chatgpt || exit 2",
+            "statusMessage": "Checking with the project's guards"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/Source/.source-hook.sh\"; [ -f \"$f\" ] && sh \"$f\" on-message chatgpt; exit 0",
+            "statusMessage": "Reading your message for the project's guards"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/Source/.source-hook.sh\"; [ -f \"$f\" ] && sh \"$f\" after-turn chatgpt; echo '{}'",
+            "timeout": 30,
+            "statusMessage": "Saving your work"
+          }
+        ]
+      }
+    ]
+  }
+}

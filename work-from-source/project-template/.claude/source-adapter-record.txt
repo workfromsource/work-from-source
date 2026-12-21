@@ -1,0 +1,24 @@
+Source connection record
+
+App: the Claude desktop app (Code tab)
+Tested with version: 19.28495.1
+Tested on: December 15th, 2026, on macOS 27.3
+Word passed to the guards: claude
+Locked paths of this connection: .claude/settings
+
+What this record is: the version of the app this connection was tested with.
+It is not a promise that a later version of the app still runs the guards.
+The rules file has the AI check that at the start of every session.
+
+What is true of this app, as tested:
+- Rules: the app reads CLAUDE.md, a one-line file that brings in AGENTS.md.
+- Before an action: every kind of action the app shows is passed to the guards. A refusal holds and the reason reaches the AI.
+- A broken guard: the connection turns a guard that fails into a refusal.
+- End of a turn: the app starts the saving guard. The AI can also write saved versions itself.
+- When the person sends a message: the app starts the message program with the person's words.
+- Approval: the app asks the person once whether to trust the folder. It asked nothing more when a guard changed.
+
+Not confirmed for this app:
+- Whether a change made with the app's own file-editing action is stopped by the lock. Tested by hand only, not in the app.
+- No time limit is set for the check before an action.
+- A guard that hangs was not tried.

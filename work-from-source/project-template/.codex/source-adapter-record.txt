@@ -1,0 +1,29 @@
+Source connection record
+
+App: the ChatGPT desktop app (Codex)
+Tested with version: 26.1215.41732 (build 45005)
+Tested on: December 19th, 2026, on macOS 27.3
+Word passed to the guards: chatgpt
+Locked paths of this connection: .codex/hooks .source-hook
+
+What this record is: the version of the app this connection was tested with.
+It is not a promise that a later version of the app still runs the guards.
+The rules file has the AI check that at the start of every session.
+
+What is true of this app, as tested:
+- Rules: the app reads AGENTS.md itself.
+- Before an action: every kind of action the app shows is passed to the guards. A refusal holds and the reason reaches the AI.
+- What the guards do not see: OpenAI's documentation says the app's own web search and other hosted actions are not shown to the guards at all.
+- A broken guard: the connection turns a guard that fails into a refusal.
+- End of a turn: the app starts the saving guard and wants a short reply in its own format, which the connection adds. The AI itself cannot write saved versions in this app; the guard can. While the guards wait for the person's approval, the AI runs the saving program itself and it keeps the versions in a second folder inside the project, .source-held; tested in the app.
+- When the person sends a message: the app starts the message program with the person's words. It also starts it for a request the app writes itself, which the program knows by its opening words and ignores.
+- Where the connection is: in a plugin of Source's own (the kit's chatgpt-plugin, run from ~/.work-from-source/kit/chatgpt-plugin), registered once by the kit's connect-chatgpt.sh with two entries in the app's settings file (~/.codex/config.toml). The person's own hooks file is never written, read or moved. The plugin's three lines start ~/.work-from-source/hook.sh, which runs a project's guards only in a Source project or a worktree of one. A project has no hooks file of its own.
+- Approval: the guards do not run until the person approves the plugin's hooks once, on the app's Hooks page, where they show under "From Plugins". They then run in every Source project, new ones included. If a line changes, the app stops running it until it is approved again, and says nothing in the session; so the lines never change, and what they start can.
+- Worktree sessions: the app can run a session in a copy of the project (~/.codex/worktrees/...). The guards run there; the saving guard brings each save back to the project's own folder when that is one clean step.
+- Saving and sending: the saving guard writes versions and sends to GitHub from the hook; the app runs hooks outside its sandbox.
+- The app's own "ask the person" answer is not used: OpenAI's documentation says the app does not support it and lets the action through.
+
+Not confirmed for this app:
+- Whether a change made with the app's own file-editing action is stopped by the lock. OpenAI's documentation says such edits are shown to the guards; tested by hand only, not in the app.
+- No time limit is set for the check before an action.
+- A guard that hangs was not tried.

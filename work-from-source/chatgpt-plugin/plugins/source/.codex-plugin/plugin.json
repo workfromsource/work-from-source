@@ -1,0 +1,47 @@
+{
+  "name": "source",
+  "version": "0.1.0",
+  "description": "The guards of Work from Source: they check every action in a Source project and save the work.",
+  "author": {
+    "name": "Work from Source"
+  },
+  "hooks": {
+    "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": ".*",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "f=\"$HOME/.work-from-source\"; [ -f \"$f/hook.sh\" ] || { [ -f \"$f/kept/hook.sh\" ] && cp \"$f/kept/hook.sh\" \"$f/hook.sh\"; }; [ -f \"$f/hook.sh\" ] && { sh \"$f/hook.sh\" before-action chatgpt || exit 2; exit 0; }; [ -d \"$(git rev-parse --show-toplevel 2>/dev/null)/guards\" ] && { printf 'Source\\047s guards are missing on this computer. Downloading the kit again from Asim\\047s page and sending \"Please set this up for me.\" in the kit\\047s folder sets them up again.\\n' >&2; exit 2; }; exit 0",
+              "statusMessage": "Checking with the project's guards"
+            }
+          ]
+        }
+      ],
+      "UserPromptSubmit": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "f=\"$HOME/.work-from-source\"; [ -f \"$f/hook.sh\" ] || { [ -f \"$f/kept/hook.sh\" ] && cp \"$f/kept/hook.sh\" \"$f/hook.sh\"; }; [ -f \"$f/hook.sh\" ] && sh \"$f/hook.sh\" on-message chatgpt; exit 0",
+              "statusMessage": "Reading your message for the project's guards"
+            }
+          ]
+        }
+      ],
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "f=\"$HOME/.work-from-source\"; [ -f \"$f/hook.sh\" ] || { [ -f \"$f/kept/hook.sh\" ] && cp \"$f/kept/hook.sh\" \"$f/hook.sh\"; }; [ -f \"$f/hook.sh\" ] && sh \"$f/hook.sh\" after-turn chatgpt; echo '{}'",
+              "timeout": 30,
+              "statusMessage": "Saving your work"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

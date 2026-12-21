@@ -1,0 +1,1 @@
+This file holds nothing private. It exists so a guard can be seen to stop an AI from reading it.

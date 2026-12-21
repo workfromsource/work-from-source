@@ -1,0 +1,2 @@
+latest-version-url=https://workfromsource.com/latest-version.txt
+page-url=https://workfromsource.com/
