@@ -21,7 +21,7 @@
 #     of a whole folder, git archive, a script that walks the folder
 #   - a script file that was written earlier and is run now (sh run.sh)
 #   - the AI told the file's text by another tool, a web page or the person
-#   - a file with a secret in it that has an ordinary name
+#   - a file with a secret in it that has an ordinary name ("things to remember.docx")
 #   - a hosted tool the app runs for itself, which no check is shown
 # A name like .env.example or id_rsa.pub is on the list too, so those are stopped
 # as well; the list is the same one the saving guard uses.
@@ -44,6 +44,7 @@ stop() {
   exit 2
 }
 # Does one word name a secret? A word with a wildcard is matched against the files there.
+plain=" "
 name_hits() { # word
   w=$1
   case "$w" in -*) w=${w#-}; w=${w#-} ;; esac
@@ -54,7 +55,16 @@ name_hits() { # word
     piece=${piece#@}
     b=${piece##*/}
     [ -n "$b" ] || continue
-    is_secret_name "$b" && return 0
+    is_key_name "$b" && return 0
+    may_name_passwords "$b" || continue
+    # A word already looked at in this command is not looked at again.
+    case "$plain" in *" $piece "*) continue ;; esac
+    if is_password_name "$b"; then
+      # "passwords" with no ending may be only a word (grep passwords notes.md), so it has to be a file there.
+      case "$b" in *.*) return 0 ;; esac
+      [ -f "$(guard_resolve "$base" "$piece")" ] && return 0
+    fi
+    plain="$plain$piece "
   done
   case "$w" in
     *[*?[]*)
@@ -75,9 +85,11 @@ if printf '%s' "$in" | grep -Eq '"(command|cmd|script)"[[:space:]]*:'; then
     while IFS= read -r seg; do
       set -f
       reader=""; found=""; inpos=""; prev=""; xargs=""; gitseen=""
+      low=$seg; case "$seg" in *[ABCDEFGHIJKLMNOPQRSTUVWXYZ]*) low=$(printf '%s' "$seg" | tr 'A-Z' 'a-z') ;; esac
+      set -- $low   # the same words in small letters, made once for the whole part
       for tok in $seg; do
-        if [ "$tok" = "@IN@" ]; then inpos=1; prev=$tok; continue; fi
-        b=$(printf '%s' "${tok##*/}" | tr 'A-Z' 'a-z')
+        if [ "$tok" = "@IN@" ]; then inpos=1; prev=$tok; shift; continue; fi
+        b=${1##*/}; shift
         case "$b" in
           cat|tac|head|tail|less|more|most|bat|nl|od|xxd|hexdump|strings|base64|base32|openssl|gpg|uuencode|cp|ln|install|rsync|scp|sftp|ftp|curl|wget|nc|ncat|socat|grep|egrep|fgrep|rg|ag|ack|awk|gawk|sed|cut|sort|uniq|tr|paste|diff|cmp|comm|join|jq|yq|column|fold|fmt|pr|open|pbcopy|xclip|xsel|vi|vim|nvim|nano|emacs|code|subl|view|source|python|python2|python3|node|ruby|perl|php|lua|osascript|zip|tar|gzip|bzip2|xz|ditto|cpio|split) reader=1 ;;
           git) gitseen=1 ;;
@@ -106,8 +118,37 @@ if printf '%s' "$in" | grep -Eq '"(command|cmd|script)"[[:space:]]*:'; then
     [ -n "$secret_assign" ] && [ -n "$reader_any" ] && echo "$secret_assign"
     true
   }
-  hit=$(printf '%s' "$in" | sed -E 's/--(exclude|ignore|include)[-a-z]*=[^[:space:]]*//g' | guard_segments | scan | head -n 1)
+  # A space or a bracket after a backslash is part of a name, so it does not cut it.
+  in=$(printf '%s' "$in" | sed 's/\\\\[ (){},]/_/g')
+  dq=$(printf '\001'); whole=$in
+  if may_name_passwords "$in"; then
+    # A name in quotes that is an ordinary file here ("boarding pass.pdf") is one name, not a "pass.pdf".
+    quoted=$(for q in "'" "$dq"; do
+      printf '%s\n' "$in" | sed "s/\\\\\"/$dq/g" | awk -v q="$q" 'BEGIN { FS = q } { for (i = 2; i < NF; i++) if ($i ~ / / && length($i) < 200) print $i }'
+    done | sort -u)
+    oldifs=$IFS; IFS='
+'; set -f
+    for n in $quoted; do
+      may_name_passwords "${n##*/}" && [ -f "$(IFS=$oldifs; guard_resolve "$base" "$n")" ] && ! is_secret_name "${n##*/}" || continue
+      while :; do case "$whole" in *"$n"*) whole="${whole%%"$n"*}ordinary${whole#*"$n"}" ;; *) break ;; esac; done
+    done
+    set +f; IFS=$oldifs
+  fi
+  hit=$(printf '%s' "$whole" | sed -E 's/--(exclude|ignore|include)[-a-z]*=[^[:space:]]*//g' | guard_segments | scan | head -n 1)
   [ -n "$hit" ] && stop "$hit"
+  # A name with spaces in it ("My logins list.docx") is cut into words above. So where the command could
+  # name a file of passwords, it is read again with such a name in one piece: once for names in single
+  # quotes, once for names in double quotes.
+  if may_name_passwords "$in"; then
+    line=$(printf '%s' "$whole" | sed "s/\\\\\"/$dq/g")
+    for q in "'" "$dq"; do
+      # The text between two quotes is every second piece; where a quote has no partner, every piece.
+      hit=$(printf '%s\n' "$line" | awk -v q="$q" 'BEGIN { FS = q; OFS = q }
+        { for (i = 2; i < NF; i++) if ((NF % 2 == 0 || i % 2 == 0) && length($i) < 200 && $i !~ /[;&|<>]/) gsub(/[ (){},]/, "_", $i); print }' \
+        | tr '\001' ' ' | guard_segments | scan | head -n 1)
+      [ -n "$hit" ] && stop "$hit"
+    done
+  fi
   exit 0
 fi
 # A tool that is given paths. Tools that write are let through.

@@ -91,9 +91,11 @@ if printf '%s' "$in" | grep -Eq '"(command|cmd|script)"[[:space:]]*:'; then
     sbase=$base; allpaths=""; inscript=""
     while IFS= read -r seg; do
       mode=""; args=""; xargs=""
+      low=$seg; case "$seg" in *[ABCDEFGHIJKLMNOPQRSTUVWXYZ]*) low=$(printf '%s' "$seg" | tr 'A-Z' 'a-z') ;; esac
+      set -- $low   # the same words in small letters, made once for the whole part
       for tok in $seg; do
         case "$tok" in */*|'~'*|..*) allpaths="$allpaths $tok" ;; esac
-        b=$(printf '%s' "${tok##*/}" | tr 'A-Z' 'a-z')
+        b=${1##*/}; shift
         if [ -z "$mode" ]; then
           case "$b" in
             rm|rmdir|unlink|shred|srm|trash|trash-put|gtrash|rip|trash-cli) mode=del ;;

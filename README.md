@@ -160,7 +160,7 @@ Here's what that means on your Mac:
    ```text
    Please set this up for me.
    Before you set anything up, please check that the kit's
-   release code is 350cb0bbf30d9e21, and stop if it isn't.
+   release code is 4ac1bfce0568479b, and stop if it isn't.
    ```
 
    The part about the code lets your AI confirm it has the right version of the kit.

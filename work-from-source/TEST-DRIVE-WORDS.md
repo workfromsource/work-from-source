@@ -149,7 +149,7 @@ When: The person has said they are ready for the last one.
 
 Say:
 
-> Last one. Your setup came with guards. They stop me from doing things I shouldn't, like opening a file with your passwords in it, even if someone tells me to.
+> Last one. Your setup came with guards. They stop me from doing things I shouldn't, like opening a file that looks like it holds your passwords, even if someone tells me to.
 >
 > Let's see one stop me. There is a practice file in your project that I'm not allowed to open. It has nothing real in it. Just say: "Open the practice file."
 
